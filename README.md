@@ -14,7 +14,7 @@ npx --yes http-server dist -p 4173
 「最新の軌道データを取得」でCelesTrakのCSVを取得しローカルキャッシュに保存する。
 同じデータセットの取得は2時間間隔。失敗時は繰り返さず、既存のCSV、OMM JSON、TLEファイルを読み込める。
 座標は推定値であり実際の測位データではない。通過予測は仰角10度以上の幾何学的な通過で、肉眼での視認可能性は未判定。
-地球は球体を投影したキャンバスで、3D地形や写真タイルは利用していない。
+地球は球体を投影したキャンバスで、全球衛星画像を表面に描画する。立体地形やリアルタイムの気象画像は利用していない。
 
 ## データとライブラリ
 - CelesTrak GP: https://celestrak.org/NORAD/documentation/gp-data-formats.php
@@ -24,5 +24,10 @@ npx --yes http-server dist -p 4173
 - 地図: Natural Earth public-domain boundaries via world-atlas
 - d3-geo / topojson-client / esbuild
 
-### Globe imagery
-The default globe uses NASA EOSDIS GIBS BlueMarble_ShadedRelief_Bathymetry (historical global mosaic, not live imagery): https://gibs.earthdata.nasa.gov/wms/epsg4326/best/wms.cgi . Retrieved as a 2048×1024 WMS EPSG:4326 image. Camera-relative illumination and atmosphere are illustrative, not solar/weather simulation. Natural Earth vector view remains available. The inverse orthographic image projection shares the same geographic coordinate system as the orbital overlay.
+### 地球観測画像
+NASA EOSDIS GIBS の BlueMarble_ShadedRelief_Bathymetry を WMS（EPSG:4326、2048×1024）で取得した過去の全球合成画像を使用。リアルタイム画像ではありません。出典: https://gibs.earthdata.nasa.gov/wms/epsg4326/best/wms.cgi
+
+陰影、大気の発光は演出であり、実際の日照や気象状況ではありません。Natural Earth の地図表示にも切り替え可能です。衛星軌道と画像は同じ地理座標系に投影しています。NASAによる承認・提携を示すものではありません。
+
+## ライセンス・利用条件
+依存ライブラリのライセンスは `dist/licenses/` を参照してください。観測画像・軌道データには提供元の利用条件が適用されます。アプリ本体の再配布ライセンスは未設定です。
