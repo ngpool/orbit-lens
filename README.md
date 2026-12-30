@@ -23,3 +23,6 @@ npx --yes http-server dist -p 4173
 - satellite.js / SGP4: https://github.com/shashwatak/satellite-js
 - 地図: Natural Earth public-domain boundaries via world-atlas
 - d3-geo / topojson-client / esbuild
+
+### Globe imagery
+The default globe uses NASA EOSDIS GIBS BlueMarble_ShadedRelief_Bathymetry (historical global mosaic, not live imagery): https://gibs.earthdata.nasa.gov/wms/epsg4326/best/wms.cgi . Retrieved as a 2048×1024 WMS EPSG:4326 image. Camera-relative illumination and atmosphere are illustrative, not solar/weather simulation. Natural Earth vector view remains available. The inverse orthographic image projection shares the same geographic coordinate system as the orbital overlay.
