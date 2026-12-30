@@ -21,10 +21,12 @@
 ### 外部API・画像・データ保存
 
 - CelesTrak GP API（https://celestrak.org/NORAD/elements/gp.php）から軌道データをCSVで取得します。対象は宇宙ステーション・気象衛星・GPS衛星・地球観測衛星です。
-- NASA EOSDIS GIBS由来のBlue Marble画像を `dist/assets/blue-marble.jpg` として読み込みます。実行時にNASA APIへ問い合わせる構成ではありません。画像の読み込みに失敗した場合は地図表示に切り替えます。
+- 衛星トラッカーはNASA EOSDIS GIBS由来のBlue Marble画像を `dist/assets/blue-marble.jpg` として読み込みます。衛星トラッカーの地球画像表示では、実行時にNASA APIへ問い合わせません。画像の読み込みに失敗した場合は地図表示に切り替えます。
 - 取得した軌道データと取得試行時刻は、ブラウザの `localStorage` に保存します。
 - CSV・OMM JSON・TLE形式のファイルを読み込めます。
 - 専用バックエンド・サーバー側ミドルウェア・DB・認証機能は使用していません。APIキーも不要です。
+
+- 地球観測（Earth Chronicle）はNASA GIBS WMSからMODIS・HLS画像を取得します。用意済みの地点・日付では同梱画像を使い、地点や日付の変更時に外部APIへ接続します。
 
 ### 配信・ソース管理
 
@@ -69,3 +71,18 @@ NASA EOSDIS GIBS の BlueMarble_ShadedRelief_Bathymetry を WMS（EPSG:4326、20
 
 ## ライセンス・利用条件
 依存ライブラリのライセンスは `dist/licenses/` を参照してください。観測画像・軌道データには提供元の利用条件が適用されます。アプリ本体の再配布ライセンスは未設定です。
+
+## Earth Chronicle（地球観測）
+同一プラットフォームの `dist/earth-chronicle/index.html` から、異なる観測日の衛星画像を比較できます。上部のタブで衛星トラッカーと往復できます。
+- NASA GIBS WMS: MODIS Terra 真色（広域、2000年以降）、HLS S30（Sentinel-2、公称30m、2015年以降）。
+- 初期例はアラル海、ドバイ、ミード湖、東京湾、ドバイ沿岸の実観測画像（10枚）。日付・座標変更で外部GIBSにアクセスします。APIキーや有料サービスは不要。
+- HLSは日次の全球撮影を保証しません。PNGの有効画素を概算し、ほぼ空の画像を拒否します。雲は検出していません。表示画像の解像度と元データの公称解像度は別です。
+- データ仕様: https://nasa-gibs.github.io/gibs-api-docs/ 、 https://hls.gsfc.nasa.gov/ 。画像の出典を表示し、測量・自動変化判定・現在位置の取得は行いません。
+
+## 開発構成 / Codexへの引き継ぎ
+- `src/main.js`, `src/globe-texture.js`: 衛星軌道・地球描画のソース。npm run build で dist/app.js を生成。
+- `dist/earth-chronicle/`: ビルド不要の地球観測モジュール（HTML、CSS、ES modules、キャッシュ画像）。直接編集可。
+- `dist/navigation.css`: 共通ナビゲーション。
+- `tests/`: SGP4、テクスチャ、観測画像・日付・WMSのテスト。
+- まず npm ci / npm test / npm run build を実行し、既存機能を維持したまま小さく変更する。外部データ利用条件とAPIの呼び出し頻度を確認する。無断で有料APIや有料インフラを追加しない。
+- 次の候補: 地球観測の地図ベースの地点指定、観測日の候補検索、画像読み込みの詳細な欠測表示。現時点では未実装。
