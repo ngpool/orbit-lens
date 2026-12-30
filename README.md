@@ -1,6 +1,44 @@
 # Orbit Lens
 人工衛星の公開GP軌道要素をブラウザ内でSGP4伝播し、回転可能な地球上に推定位置・軌道・地上軌跡を描画する試作アプリ。
 
+## 技術構成
+
+ブラウザ内で軌道計算・描画を行う静的Webアプリです。
+
+| 分類 | 使用技術 | 用途 |
+| --- | --- | --- |
+| 言語 | JavaScript（ES Modules）、HTML、CSS | アプリ処理・画面・スタイル |
+| フレームワーク | なし（素のJavaScript） | DOMを直接操作 |
+| 描画 | Canvas 2D | 地球・衛星・軌道の描画 |
+| 軌道計算 | satellite.js | SGP4による位置推定・座標変換 |
+| 地図処理 | d3-geo、topojson-client | 地球の投影・地図データの変換 |
+| 地図データ | world-atlas / Natural Earth | 陸地・国境 |
+| ビルド | esbuild | JavaScriptの結合・圧縮 |
+| 開発環境 | Node.js 22以上、npm | 依存管理・ビルド |
+| テスト | Node.js標準のテスト機能（node --test） | 軌道計算・投影の検証 |
+| ローカル配信 | http-server または Python http.server | dist/ の静的ファイルを配信 |
+
+### 外部API・画像・データ保存
+
+- CelesTrak GP API（https://celestrak.org/NORAD/elements/gp.php）から軌道データをCSVで取得します。対象は宇宙ステーション・気象衛星・GPS衛星・地球観測衛星です。
+- NASA EOSDIS GIBS由来のBlue Marble画像を `dist/assets/blue-marble.jpg` として読み込みます。実行時にNASA APIへ問い合わせる構成ではありません。画像の読み込みに失敗した場合は地図表示に切り替えます。
+- 取得した軌道データと取得試行時刻は、ブラウザの `localStorage` に保存します。
+- CSV・OMM JSON・TLE形式のファイルを読み込めます。
+- 専用バックエンド・サーバー側ミドルウェア・DB・認証機能は使用していません。APIキーも不要です。
+
+### 配信・ソース管理
+
+GitHubでソースを管理しています。既存の公開サイトへのGitHubからの自動デプロイは未設定です。
+
+ビルド済みの `dist/` は、Pythonでも配信できます。
+
+```powershell
+cd C:\Users\u11b1\orbit-lens
+py -m http.server 4173 --bind 127.0.0.1 --directory dist
+```
+
+起動後、http://localhost:4173 を開きます。
+
 ## ローカル開発
 Node.js 22以上。
 ```bash
